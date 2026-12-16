@@ -20,8 +20,9 @@ def show(results, mode, ms):
     print(f"\n--- {mode}  ({ms:.0f} ms)")
     for i, r in enumerate(results, 1):
         sc = r.get("rerank_score", r["score"])
-        print(f"{i}. {r['symbol_name']:<45} {r['file_path']}:{r['start_line']}-{r['end_line']}"
-              f"   [{sc:.3f}]  commit {r['metadata'].get('commit', '')[:8]}")
+        loc = f"{r['file_path']}:{r['start_line']}-{r['end_line']}"
+        print(f"{i}. {r['symbol_name']:<42} {loc:<34} {sc:>8.3f}  "
+              f"commit {r['metadata'].get('commit', '')[:8]}")
 
 
 def main():

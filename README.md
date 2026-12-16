@@ -4,6 +4,8 @@ A RAG copilot that answers questions about a codebase (where something happens, 
 
 > Status: **Ingestion, hybrid retrieval, reranking and a first eval are working.** API, re-indexing and PR/issue ingestion are next.
 
+![Comparing four retrieval modes on one question](docs/img/search-compare.png)
+
 ## Why AST chunking
 
 Fixed-size token chunks cut functions in half and mix unrelated code. GitContext parses source with **tree-sitter** and chunks along real boundaries:
@@ -13,6 +15,8 @@ Fixed-size token chunks cut functions in half and mix unrelated code. GitContext
 | `module` | imports, constants, top-level statements | "what does this file set up?" |
 | `class` | header, docstring, attributes, method signatures | "what does class X do?" |
 | `method` / `function` | the full definition | "where/how does X happen?" |
+
+![AST chunking output](docs/img/chunker.png)
 
 Functions longer than 120 lines are split into overlapping windows. Each chunk carries:
 `file_path`, `symbol_name`, `start_line`/`end_line`, `content_hash`, last `commit`, `author`, `last_modified`, `commit_message`, and the `indexed_at_commit` SHA (used later for stale-index detection).
@@ -57,13 +61,15 @@ and crowded out the real code. On BM25 this alone lifted Recall@5 from 0.69 to 0
 
 | Mode | Recall@1 | Recall@5 | File@5 | MRR@10 | p50 ms | p95 ms |
 |---|---|---|---|---|---|---|
-| dense | 0.74 | 0.91 | 1.00 | 0.82 | 34 | 48 |
-| bm25 | 0.49 | 0.89 | 0.97 | 0.65 | 1 | 1 |
-| hybrid | 0.69 | 0.94 | 1.00 | 0.79 | 32 | 40 |
-| rerank | 0.74 | 0.89 | 1.00 | 0.81 | 1907 | 2232 |
+| dense | 0.74 | 0.91 | 1.00 | 0.82 | 32 | 39 |
+| bm25 | 0.49 | 0.89 | 0.97 | 0.65 | 1 | 2 |
+| hybrid | 0.69 | 0.94 | 1.00 | 0.79 | 37 | 46 |
+| rerank | 0.74 | 0.89 | 1.00 | 0.81 | 1850 | 2084 |
+
+![eval.py output](docs/img/eval.png)
 
 What this says so far: hybrid has the best recall; the general-purpose web reranker does not help
-on code and costs about 1.9 s per query. Next experiments: a code-aware reranker, a code embedding model,
+on code and costs about 1.8 s per query. Next experiments: a code-aware reranker, a code embedding model,
 and a gold set of 75+ questions (35 questions means one question moves a score by about 0.03).
 
 ## Roadmap
@@ -89,5 +95,6 @@ scripts/index.py               # chunks -> embeddings -> Qdrant
 scripts/search.py              # ask a question, optionally compare all modes
 scripts/eval.py                # Recall@K / MRR / latency table
 eval/questions.md              # gold question set (grows as you read the code)
+docs/img/                      # README screenshots (docs/render_screenshot.py)
 docker-compose.yml             # Qdrant
 ```

@@ -86,13 +86,23 @@ def main():
             "p95": pct(lat, 95),
         })
 
-    hdr = f"| Mode | Recall@1 | Recall@5 | File@5 | MRR@{K} | p50 ms | p95 ms |"
-    lines = [f"Gold set: {len(gold)} questions", "", hdr, "|" + "---|" * 7]
-    for x in rows:
-        lines.append(f"| {x['mode']} | {x['R@1']:.2f} | {x['R@5']:.2f} | {x['File@5']:.2f} | "
-                     f"{x['MRR']:.2f} | {x['p50']:.0f} | {x['p95']:.0f} |")
-    table = "\n".join(lines)
-    print(table)
+    cols = ["Mode", "Recall@1", "Recall@5", "File@5", f"MRR@{K}", "p50 ms", "p95 ms"]
+    vals = [[x["mode"], f"{x['R@1']:.2f}", f"{x['R@5']:.2f}", f"{x['File@5']:.2f}",
+             f"{x['MRR']:.2f}", f"{x['p50']:.0f}", f"{x['p95']:.0f}"] for x in rows]
+
+    # aligned table for the terminal
+    w = [max(len(c), *(len(v[i]) for v in vals)) for i, c in enumerate(cols)]
+    fmt = lambda r: "  ".join(c.ljust(w[0]) if i == 0 else c.rjust(w[i]) for i, c in enumerate(r))
+    print(f"Gold set: {len(gold)} questions\n")
+    print(fmt(cols))
+    print("  ".join("-" * n for n in w))
+    for v in vals:
+        print(fmt(v))
+
+    # markdown table for the README
+    table = "\n".join([f"Gold set: {len(gold)} questions", "",
+                       "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+                      + ["| " + " | ".join(v) + " |" for v in vals])
     if a.out:
         a.out.write_text(table + "\n")
         print(f"\nWrote {a.out}")
