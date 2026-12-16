@@ -41,12 +41,16 @@ class BM25Index:
                 for c in chunks]
         self.bm25 = BM25Okapi(docs)
 
-    def search(self, query: str, k: int = 20, include_tests: bool = False) -> list[dict]:
+    def search(self, query: str, k: int = 20, include_tests: bool = False,
+               scope: str = "all") -> list[dict]:
         scores = self.bm25.get_scores(tokenize(query))
         out = []
         for i in scores.argsort()[::-1]:
             if scores[i] <= 0 or len(out) == k:
                 break
-            if include_tests or not self.chunks[i]["is_test"]:
+            c = self.chunks[i]
+            if scope == "code" and c["is_history"] or scope == "history" and not c["is_history"]:
+                continue
+            if include_tests or not c["is_test"]:
                 out.append({**self.chunks[i], "score": float(scores[i])})
         return out

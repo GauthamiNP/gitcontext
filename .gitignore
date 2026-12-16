@@ -5,3 +5,4 @@ data/
 qdrant_storage/
 repos/
 .env
+eval/answers.jsonl

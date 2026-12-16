@@ -37,7 +37,8 @@ def recreate_collection(client: QdrantClient, dim: int, name: str = config.COLLE
     # payload indexes make metadata filters (file, type, tests) fast on a server
     for field in ("file_path", "chunk_type", "symbol_name"):
         client.create_payload_index(name, field, models.PayloadSchemaType.KEYWORD)
-    client.create_payload_index(name, "is_test", models.PayloadSchemaType.BOOL)
+    for field in ("is_test", "is_history"):
+        client.create_payload_index(name, field, models.PayloadSchemaType.BOOL)
 
 
 def upsert_chunks(client: QdrantClient, chunks: list[dict], vectors,
@@ -49,12 +50,15 @@ def upsert_chunks(client: QdrantClient, chunks: list[dict], vectors,
         ])
 
 
-def search(client: QdrantClient, query_vec, k: int = 20,
-           name: str = config.COLLECTION, include_tests: bool = False) -> list[dict]:
-    flt = None
+def search(client: QdrantClient, query_vec, k: int = 20, name: str = config.COLLECTION,
+           include_tests: bool = False, scope: str = "all") -> list[dict]:
+    must, must_not = [], []
     if not include_tests:
-        flt = models.Filter(must_not=[models.FieldCondition(
-            key="is_test", match=models.MatchValue(value=True))])
+        must_not.append(models.FieldCondition(key="is_test", match=models.MatchValue(value=True)))
+    if scope in ("code", "history"):
+        must.append(models.FieldCondition(key="is_history",
+                                          match=models.MatchValue(value=scope == "history")))
+    flt = models.Filter(must=must or None, must_not=must_not or None) if (must or must_not) else None
     res = client.query_points(name, query=query_vec.tolist(), limit=k,
                               query_filter=flt, with_payload=True)
     return [{**p.payload, "score": p.score} for p in res.points]

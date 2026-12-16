@@ -12,14 +12,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from gitcontext import config                                   # noqa: E402
-from gitcontext.chunks_io import load_chunks                    # noqa: E402
+from gitcontext.chunks_io import load_all_chunks                    # noqa: E402
 from gitcontext.retrieve.embedder import Embedder               # noqa: E402
 from gitcontext.retrieve import store                           # noqa: E402
 
 
 def main():
-    chunks = load_chunks(config.CHUNKS_PATH)
-    print(f"Loaded {len(chunks)} chunks from {config.CHUNKS_PATH}")
+    chunks = load_all_chunks()
+    n_hist = sum(c["is_history"] for c in chunks)
+    print(f"Loaded {len(chunks) - n_hist} code chunks + {n_hist} history chunks")
 
     t = time.perf_counter()
     emb = Embedder()

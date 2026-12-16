@@ -9,6 +9,8 @@ QDRANT_PATH = os.getenv("QDRANT_PATH", "data/qdrant_local")
 COLLECTION = os.getenv("GITCONTEXT_COLLECTION", "gitcontext")
 
 CHUNKS_PATH = os.getenv("GITCONTEXT_CHUNKS", "data/chunks.jsonl")
+HISTORY_PATH = os.getenv("GITCONTEXT_HISTORY", "data/history.jsonl")  # commits/PRs/issues (optional)
+REPO_PATH = os.getenv("GITCONTEXT_REPO", "repos/requests")   # used for staleness checks
 
 # Small, strong, CPU-friendly defaults. Swap for a code-specific model later
 # (e.g. jinaai/jina-embeddings-v2-base-code) and compare in the eval.
@@ -21,3 +23,9 @@ QUERY_PREFIX = os.getenv(
     "Represent this sentence for searching relevant passages: "
     if "bge" in EMBED_MODEL.lower() else "",
 )
+
+# Answer generation with a free local LLM via Ollama (https://ollama.com).
+# qwen2.5-coder:3b is ~1.9 GB and runs comfortably on a MacBook Air (8 GB+).
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+LLM_MODEL = os.getenv("GITCONTEXT_LLM", "qwen2.5-coder:3b")
+LLM_CONTEXT_CHUNKS = int(os.getenv("GITCONTEXT_CONTEXT_CHUNKS", "5"))

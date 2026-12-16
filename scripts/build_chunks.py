@@ -16,17 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from gitcontext.ingest.chunker import chunk_python_file  # noqa: E402
-from gitcontext.ingest import git_meta                     # noqa: E402
-
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__",
-             "build", "dist", ".tox", ".mypy_cache"}
-
-
-def iter_python_files(root: Path):
-    for p in root.rglob("*.py"):
-        if not any(part in SKIP_DIRS for part in p.relative_to(root).parts):
-            yield p
+from gitcontext.ingest.repo import chunk_repo  # noqa: E402
 
 
 def main():
@@ -37,14 +27,7 @@ def main():
     args = ap.parse_args()
 
     root = args.repo.resolve()
-    chunks, failed = [], []
-    for f in iter_python_files(root):
-        try:
-            chunks += chunk_python_file(f, root)
-        except Exception as e:  # keep going on odd files
-            failed.append((f, e))
-
-    git_meta.attach(chunks, root)
+    chunks, failed = chunk_repo(root)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w") as fh:
