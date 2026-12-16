@@ -1,12 +1,12 @@
 # Eval questions (gold set)
 
-Add a question whenever you notice one while reading the code. Record the
-file + symbol that actually answers it; this becomes the Recall@K ground truth.
-Several acceptable symbols can be listed in the symbol cell, separated by `;`.
+I add a question whenever I notice one while reading the code, and record the
+file + symbol that actually answers it. This is the ground truth for Recall@K.
+When more than one symbol is a fair answer, I list them all, separated by `;`.
 
-Mix of styles on purpose: most are natural-language ("how/where does X
-happen"), some use exact identifiers or error text (where BM25 should win).
-Target: 75-100 questions. Mine more from closed issues and PR titles.
+I mix styles on purpose: most are natural language ("how/where does X happen"),
+and some use exact identifiers or error text, where BM25 should win.
+Every answer symbol is checked against the index.
 
 | # | Question | Answer file | Answer symbol | Source (PR/issue/own) |
 |---|----------|-------------|---------------|-----------------------|
