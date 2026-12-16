@@ -13,7 +13,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import os                                                  # noqa: E402
+
 from fastapi import FastAPI, HTTPException                 # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware         # noqa: E402
 from pydantic import BaseModel, Field                      # noqa: E402
 
 from gitcontext import config                              # noqa: E402
@@ -35,6 +38,17 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="GitContext", version="0.3.0",
               description="Ask questions about a codebase; answers cite file, line and commit.",
               lifespan=lifespan)
+
+# Let the web UI (web/, `npm run dev` or the hosted demo) call this API from the browser.
+# Override with a comma-separated list, e.g. GITCONTEXT_CORS_ORIGINS=https://me.github.io
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv("GITCONTEXT_CORS_ORIGINS",
+                            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,"
+                            "https://gauthaminp.github.io").split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["content-type"],
+)
 
 
 class SearchRequest(BaseModel):
