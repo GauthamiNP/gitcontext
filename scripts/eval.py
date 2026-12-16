@@ -13,7 +13,6 @@ Usage:
 """
 
 import argparse
-import re
 import statistics
 import sys
 import time
@@ -26,26 +25,7 @@ from gitcontext.retrieve.hybrid import MODES, Retriever  # noqa: E402
 K = 10
 
 
-def load_gold(path: Path) -> list[dict]:
-    rows = []
-    for line in path.read_text().splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 4 and cells[0].isdigit():
-            rows.append({"q": cells[1], "file": cells[2],
-                         "symbols": [s.strip() for s in re.split(r"[;,]", cells[3]) if s.strip()]})
-    return rows
-
-
-def rank_of(results, gold) -> int | None:
-    for i, r in enumerate(results, 1):
-        if r["symbol_name"] in gold["symbols"]:
-            return i
-    return None
-
-
-def pct(xs, p):
-    xs = sorted(xs)
-    return xs[min(len(xs) - 1, int(round(p / 100 * (len(xs) - 1))))]
+from eval_helpers import load_gold, pct, rank_of  # noqa: E402
 
 
 def main():
@@ -53,12 +33,14 @@ def main():
     ap.add_argument("--gold", type=Path, default=Path("eval/questions.md"))
     ap.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     ap.add_argument("--include-tests", action="store_true")
+    ap.add_argument("--scope", default="auto", choices=["auto", "code", "all"],
+                    help="auto = same routing the app uses; code = code chunks only")
     ap.add_argument("--out", type=Path)
     ap.add_argument("-v", "--verbose", action="store_true", help="print misses")
     a = ap.parse_args()
 
     gold = load_gold(a.gold)
-    r = Retriever(include_tests=a.include_tests,
+    r = Retriever(include_tests=a.include_tests, scope=a.scope,
                   need_dense=any(m != "bm25" for m in a.modes))
     r.search("warm up", mode=a.modes[-1], k=1)
 

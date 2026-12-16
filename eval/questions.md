@@ -45,3 +45,58 @@ Target: 75-100 questions. Mine more from closed issues and PR titles.
 | 33 | InvalidJSONError JSONDecodeError when calling .json() | src/requests/models.py | Response.json | own |
 | 34 | How are proxy credentials added as Proxy-Authorization headers? | src/requests/adapters.py | HTTPAdapter.proxy_headers | own |
 | 35 | How does requests check that an IP address is inside a CIDR range? | src/requests/utils.py | address_in_network | own |
+| 36 | How does requests guess the filename of a file object being uploaded? | src/requests/utils.py | guess_filename | own |
+| 37 | How is the size of a request body measured for files, strings and streams? | src/requests/utils.py | super_len | own |
+| 38 | How are percent-escape sequences in a URL un-escaped and re-quoted? | src/requests/utils.py | requote_uri; unquote_unreserved | own |
+| 39 | How is the encoding found from the Content-Type header? | src/requests/utils.py | get_encoding_from_headers; _parse_content_type_header | own |
+| 40 | How does requests detect whether a JSON body is UTF-8, UTF-16 or UTF-32? | src/requests/utils.py | guess_json_utf | own |
+| 41 | How are username and password extracted from a URL like http://user:pass@host? | src/requests/utils.py | get_auth_from_url | own |
+| 42 | How is a scheme added to a URL that doesn't have one? | src/requests/utils.py | prepend_scheme_if_needed | own |
+| 43 | How is the fragment and auth part stripped from a URL? | src/requests/utils.py | urldefragauth | own |
+| 44 | How does requests temporarily set an environment variable? | src/requests/utils.py | set_environ | own |
+| 45 | How is a CIDR mask like /24 converted to dotted netmask form? | src/requests/utils.py | dotted_netmask | own |
+| 46 | How are files inside zip archives (like a bundled CA cert) handled? | src/requests/utils.py | extract_zipped_paths | own |
+| 47 | How is a list header like "token, token2" parsed per RFC 2068? | src/requests/utils.py | parse_list_header | own |
+| 48 | How is a dict header like 'foo="bar", baz=1' parsed? | src/requests/utils.py | parse_dict_header | own |
+| 49 | How does a streaming response get decoded to text chunk by chunk? | src/requests/utils.py | stream_decode_response_unicode | own |
+| 50 | How does the proxy selection pick the most specific proxy key for a URL? | src/requests/utils.py | select_proxy | own |
+| 51 | How does Response.iter_lines split a stream into lines? | src/requests/models.py | Response.iter_lines | own |
+| 52 | What does Response.ok return? | src/requests/models.py | Response.ok; Response.__bool__ | own |
+| 53 | How do you tell whether a response is a permanent redirect (301/308)? | src/requests/models.py | Response.is_permanent_redirect | own |
+| 54 | How does Response.content read the whole body and what error if it was already consumed? | src/requests/models.py | Response.content | own |
+| 55 | How are query parameters encoded into the URL? | src/requests/models.py | RequestEncodingMixin._encode_params; PreparedRequest.prepare_url | own |
+| 56 | How is the request body prepared for json=, data= and files=? | src/requests/models.py | PreparedRequest.prepare_body | own |
+| 57 | How is the HTTP method normalized when preparing a request? | src/requests/models.py | PreparedRequest.prepare_method | own |
+| 58 | How does prepare_cookies generate the Cookie header? | src/requests/models.py | PreparedRequest.prepare_cookies; get_cookie_header | own |
+| 59 | How is a hook registered on a Request object? | src/requests/models.py | RequestHooksMixin.register_hook | own |
+| 60 | How is the path and query of a URL built for the request line? | src/requests/models.py | RequestEncodingMixin.path_url | own |
+| 61 | How is a response closed and its connection released back to the pool? | src/requests/models.py | Response.close | own |
+| 62 | How can a PreparedRequest be copied? | src/requests/models.py | PreparedRequest.copy | own |
+| 63 | What does the top-level requests.get() function do? | src/requests/api.py | get; request | own |
+| 64 | How does requests.request() make sure sockets are closed after a one-off call? | src/requests/api.py | request | own |
+| 65 | How does a Session send a PreparedRequest, apply hooks and handle redirects? | src/requests/sessions.py | Session.send | own |
+| 66 | How do you register a custom transport adapter for a URL prefix? | src/requests/sessions.py | Session.mount | own |
+| 67 | How are request hooks and session hooks merged? | src/requests/sessions.py | merge_hooks | own |
+| 68 | What does a Session set up in its constructor (headers, auth, proxies, adapters)? | src/requests/sessions.py | Session.__init__ | own |
+| 69 | How does a Session build a PreparedRequest with its cookies and auth? | src/requests/sessions.py | Session.prepare_request | own |
+| 70 | How do sessions close all adapters? | src/requests/sessions.py | Session.close | own |
+| 71 | How are proxies re-evaluated when following a redirect? | src/requests/sessions.py | SessionRedirectMixin.rebuild_proxies | own |
+| 72 | How is the Location header turned into the next redirect URL? | src/requests/sessions.py | SessionRedirectMixin.get_redirect_target | own |
+| 73 | How do you remove a cookie by name from a jar? | src/requests/cookies.py | remove_cookie_by_name; RequestsCookieJar.__delitem__ | own |
+| 74 | How are two cookie jars merged? | src/requests/cookies.py | merge_cookies | own |
+| 75 | How is a Morsel from http.cookies converted to a Cookie? | src/requests/cookies.py | morsel_to_cookie | own |
+| 76 | How do you create a cookie with default domain and path values? | src/requests/cookies.py | create_cookie | own |
+| 77 | Why does requests wrap the request in a MockRequest for cookielib? | src/requests/cookies.py | MockRequest | own |
+| 78 | How does RequestsCookieJar.get_dict filter by domain and path? | src/requests/cookies.py | RequestsCookieJar.get_dict | own |
+| 79 | What information does `python -m requests.help` print for bug reports? | src/requests/help.py | info; main | own |
+| 80 | How do you look up an HTTP status code by name like codes.not_found? | src/requests/structures.py | LookupDict; LookupDict.__getattr__ | own |
+| 81 | How does the connection pool key include TLS settings like cert and verify? | src/requests/adapters.py | HTTPAdapter.build_connection_pool_key_attributes; HTTPAdapter.get_connection_with_tls_context | own |
+| 82 | Which URL is sent to the proxy: full URL or just the path? | src/requests/adapters.py | HTTPAdapter.request_url | own |
+| 83 | How does HTTPAdapter configure max_retries? | src/requests/adapters.py | HTTPAdapter.__init__ | own |
+| 84 | What is the base class for all transport adapters? | src/requests/adapters.py | BaseAdapter | own |
+| 85 | ReadTimeout vs ConnectTimeout: what's the difference? | src/requests/exceptions.py | ReadTimeout; ConnectTimeout; Timeout | own |
+| 86 | Which exception is raised for a URL without http:// or https://? | src/requests/exceptions.py | MissingSchema | own |
+| 87 | What error is raised when a chunked response sends an invalid chunk? | src/requests/exceptions.py | ChunkedEncodingError | own |
+| 88 | What is the base exception class for all requests errors? | src/requests/exceptions.py | RequestException | own |
+| 89 | What happens if a body stream can't be rewound for a redirect? | src/requests/utils.py | rewind_body; UnrewindableBodyError | own |
+| 90 | How does HTTPProxyAuth set the Proxy-Authorization header? | src/requests/auth.py | HTTPProxyAuth.__call__; HTTPProxyAuth | own |
