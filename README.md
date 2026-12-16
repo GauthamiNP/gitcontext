@@ -11,6 +11,27 @@ index in a minute, most developers know it, and it has years of history to learn
 
 ![Cited answer from a local LLM](docs/img/ask.png)
 
+## Try it in the browser
+
+I wanted people to be able to try GitContext without cloning anything, so I built a web UI for it
+(`web/`). The hosted demo runs keyword, semantic and hybrid search over `psf/requests` right in the
+browser, replays answers my local LLM generated, and shows the full evaluation.
+Live demo: **https://gauthaminp.github.io/gitcontext/**
+
+![Ask: a cited answer, with the cited lines open](docs/img/web-ask.png)
+
+| Compare retrieval modes | Browse AST chunks |
+|---|---|
+| ![Search page comparing four retrieval modes](docs/img/web-search.png) | ![Repository explorer with chunk metadata](docs/img/web-repo.png) |
+| **Repository insights** | **Evaluation** |
+| ![Repository insights dashboard](docs/img/web-insights.png) | ![Evaluation page with recall and latency per mode](docs/img/web-eval.png) |
+
+It comes with eight themes; this is Terminal:
+
+![Terminal theme](docs/img/web-themes-terminal.png)
+
+How the static demo works, and how to point the UI at your own backend, is in [`web/README.md`](web/README.md).
+
 ## Why AST chunking
 
 Fixed-size token chunks cut functions in half and mix unrelated code, so I parse the source with
@@ -196,7 +217,7 @@ pulled BM25 Recall@5 down from 0.89 to 0.69 on my first 35 questions.
 - [x] Stale detection + incremental re-index
 - [ ] Hand-grade answer correctness on a sample; LLM-judge spot-checked against it
 - [ ] Code-aware reranker and code embedding model comparison
-- [ ] Web UI
+- [x] Web UI with an in-browser demo (GitHub Pages)
 
 ## Project layout
 
@@ -220,4 +241,7 @@ scripts/reindex.py             # CLI: --check / re-index / --pull / --watch
 eval/questions.md              # gold question set (grows as you read the code)
 docs/img/                      # README screenshots (docs/render_screenshot.py)
 docker-compose.yml             # Qdrant
+scripts/export_demo.py         # snapshot of the index + answers for the web demo
+web/                           # React + TypeScript web UI (static demo or live against the API)
+.github/workflows/pages.yml    # deploys web/ to GitHub Pages
 ```
